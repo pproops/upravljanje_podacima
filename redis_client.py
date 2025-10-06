@@ -16,7 +16,7 @@ class RedisClient:
                 socket_connect_timeout=5,
                 socket_timeout=5
             )
-            # Test connection
+
             self.redis_client.ping()
             self.connected = True
             logger.info("Redis connected successfully")

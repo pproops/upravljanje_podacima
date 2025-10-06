@@ -85,7 +85,6 @@ async def root():
 
 @app.post("/register", response_model=UserResponse)
 async def register_user(user: UserCreate, db: Session = Depends(get_db)):
-    """Registriraj novog korisnika"""
     existing_user = db.query(User).filter(
         (User.username == user.username) | (User.email == user.email)
     ).first()
@@ -114,7 +113,6 @@ async def register_user(user: UserCreate, db: Session = Depends(get_db)):
 
 @app.post("/login")
 async def login_user(user_login: UserLogin, db: Session = Depends(get_db)):
-    """Prijavi korisnika i vrati JWT token"""
     db_user = db.query(User).filter(User.username == user_login.username).first()
     
     if not db_user or not verify_password(user_login.password, db_user.hashed_password):
@@ -142,7 +140,6 @@ async def get_all_users(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Dohvati sve korisnike (autentificirani endpoint)"""
 
     cached_users = redis_client.get("users")
     if cached_users:
@@ -164,7 +161,6 @@ async def get_user(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Dohvati korisnika po ID-u"""
     user = db.query(User).filter(User.id == user_id).first()
     
     if not user:
@@ -178,7 +174,6 @@ async def send_message(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Pošalji poruku (autentificirani korisnik)"""
     
     db_message = Message(
         content=message.content,
@@ -201,7 +196,6 @@ async def get_recent_messages(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Dohvati najnovije poruke"""
     cache_key = f"messages:recent:{limit}"
     
    
@@ -248,7 +242,6 @@ async def get_user_messages(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Dohvati poruke određenog korisnika"""
    
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
@@ -270,7 +263,6 @@ async def get_all_messages(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Dohvati sve poruke"""
     cache_key = f"messages:all:{limit}"
     
     
@@ -291,7 +283,6 @@ async def get_stats(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Statistike aplikacije"""
     total_users = db.query(User).count()
     total_messages = db.query(Message).count()
     
@@ -316,7 +307,6 @@ async def reset_data(
     current_user: User = Depends(get_current_user), 
     db: Session = Depends(get_db)
 ):
-    """Resetiraj sve podatke (za testiranje) - OPREZ!"""
     
     db.query(Message).delete()
     
@@ -332,7 +322,6 @@ async def reset_data(
 
 @app.get("/me", response_model=UserResponse)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
-    """Dohvati informacije o trenutno prijavljenom korisniku"""
     return current_user
 
 @app.delete("/messages/{message_id}")
@@ -341,7 +330,6 @@ async def delete_message(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Obriši svoju poruku"""
     message = db.query(Message).filter(Message.id == message_id).first()
     
     if not message:
@@ -364,7 +352,6 @@ async def delete_message(
 
 @app.get("/health")
 async def health_check():
-    """Health check endpoint"""
     return {
         "status": "healthy",
         "timestamp": datetime.utcnow(),
@@ -374,7 +361,6 @@ async def health_check():
 
 @app.get("/debug/users")
 async def debug_users(db: Session = Depends(get_db)):
-    """Debug endpoint - prikaži sve korisnike (bez lozinki)"""
     users = db.query(User).all()
     return {
         "total_users": len(users),
@@ -390,7 +376,6 @@ async def debug_users(db: Session = Depends(get_db)):
 
 @app.get("/redis/status")
 async def redis_status():
-    """Provjeri Redis status i prikaži cache informacije"""
     return {
         "redis_connected": redis_client.connected if hasattr(redis_client, 'connected') else True,
         "cache_type": "Redis" if hasattr(redis_client, 'redis_client') else "Memory Cache",
@@ -400,7 +385,6 @@ async def redis_status():
 
 @app.get("/redis/demo")
 async def redis_demo(db: Session = Depends(get_db)):
-    """Demo Redis cache funkcionalnosti"""
     import time
     
     cache_key = "demo:performance_test"
@@ -444,7 +428,6 @@ async def redis_demo(db: Session = Depends(get_db)):
 
 @app.delete("/redis/clear")
 async def clear_redis_cache(current_user: User = Depends(get_current_user)):
-    """Obriši Redis cache"""
     if hasattr(redis_client, 'clear_all'):
         redis_client.clear_all()
     else:
